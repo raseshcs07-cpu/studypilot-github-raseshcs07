@@ -139,7 +139,13 @@ export function fillPlanCoverage(input: CoverageInput): PlannedSession[] {
     if (matching) {
       if (!usedProposals.has(matching.index)) {
         const revisionDates = [matching.row.date, dayAt(exam.exam_date, -1), dayAt(exam.exam_date, -2), dayAt(exam.exam_date, -3)];
-        if (!place(matching.row, [...new Set(revisionDates)], minutes(matching.row.end_time)! - minutes(matching.row.start_time)!)) {
+        const revisionStart = minutes(matching.row.start_time);
+        const revisionEnd = minutes(matching.row.end_time);
+        if (
+          revisionStart === null ||
+          revisionEnd === null ||
+          !place(matching.row, [...new Set(revisionDates)], revisionEnd - revisionStart)
+        ) {
           throw new Error("There is not enough free time before an exam. Adjust your study hours or weekly day off and try again.");
         }
         usedProposals.add(matching.index);
