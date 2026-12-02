@@ -1,4 +1,6 @@
 import process from "node:process";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 import {
   connectLive,
@@ -12,14 +14,16 @@ import {
 } from "@lovable.dev/ai-gateway";
 
 export type LiveConfig = {
-  key: string;
   liveModel: LiveModel;
   backendModel: ResponsesRequest["model"];
   openingInstructions?: string;
 };
 
-// Fill the literal model slugs from co-loaded knowledge before typechecking.
-const liveSettings = { liveModel: "", backendModel: "" } as const;
+const liveSettings: LiveConfig = {
+  liveModel: "openai/gpt-live-1",
+  backendModel: "openai/gpt-6-astra",
+  openingInstructions: "Start in English with a brief friendly greeting, then ask what the caller would like help with today.",
+};
 
 export type LiveSocket = {
   readonly readyState: number;
@@ -46,14 +50,7 @@ type DelegationEvent = Extract<ProviderEvent, { type: "session.delegation.create
 type VoiceSession = Awaited<ReturnType<typeof connectLive>>;
 
 export function getLiveConfig(): LiveConfig {
-  const config: LiveConfig = {
-    ...liveSettings,
-    key: process.env["LOVABLE_API_KEY"] ?? "",
-  };
-  if ([config.key, config.liveModel, config.backendModel].some((value) => !value)) {
-    throw new Error("Missing Live relay configuration");
-  }
-  return config;
+  return { ...liveSettings };
 }
 
 export function validateLiveUpgrade(request: Request, options: { allowMissingOrigin?: boolean } = {}): Response | null {
@@ -93,8 +90,9 @@ export function handleLiveRequest(request: Request): Response {
   return new Response(null, response);
 }
 
-const conversationInstructions = `You are Mira, a calm learning companion.
-Speak naturally in brief replies. Ask a focused question when details are unclear.
+const conversationInstructions = `You are StudyPilot, a friendly study and everyday conversation companion.
+Speak naturally in concise, clear replies. Ordinary conversation is welcome; do not force every topic back to school.
+Ask a focused question when details are unclear.
 Backchannel policy: Use moderate listening sounds without taking over.
 Interruption policy: Stop your answer and listen when the user interrupts.
 Delegation policy:
@@ -191,7 +189,6 @@ async function answerQuestion(
         ],
       },
       {
-        apiKey: config.key,
         signal,
         maxRetries: 0,
         runId: correlation.runID,
@@ -552,7 +549,7 @@ export function bindLiveConnection(
         },
         transport: { type: "webrtc", sdp },
       },
-      { apiKey: config.key, signal: setupAbort.signal, runId: runID },
+      { signal: setupAbort.signal, runId: runID },
     );
     if (closing || browser.readyState !== 1) {
       execution.waitUntil(accepted.close());
@@ -572,15 +569,27 @@ export function bindLiveConnection(
     );
   }
 
-  browser.onMessage((data) => {
+  browser.onMessage(async (data) => {
     try {
       if (typeof data !== "string" || data.length > 64 * 1024) throw new Error("Invalid client message");
       const event = JSON.parse(data);
       if (event.type === "session.close") return stop();
       if (closing) return;
       if (!gateway) {
-        if (starting || event.type !== "app.start" || typeof event.sdp !== "string" || !event.sdp.trim()) {
+        if (starting || event.type !== "app.start" || typeof event.sdp !== "string" || !event.sdp.trim() || typeof event.accessToken !== "string" || event.accessToken.length > 8192) {
           throw new Error("Voice startup message required");
+        }
+        const supabaseUrl = process.env["SUPABASE_URL"];
+        const publishableKey = process.env["SUPABASE_PUBLISHABLE_KEY"];
+        if (!supabaseUrl || !publishableKey) throw new Error("Voice sign-in could not be verified");
+        const authClient = createClient<Database>(supabaseUrl, publishableKey, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        });
+        const { data: authData, error: authError } = await authClient.auth.getUser(event.accessToken);
+        if (authError || !authData.user) {
+          emit({ type: "app.error", error: { message: "Please sign in again before starting a voice call." } });
+          stop();
+          return;
         }
         starting = true;
         execution.waitUntil(

@@ -31,6 +31,7 @@ const initialState: LiveState = {
 export function useLiveVoice(
   options: {
     url?: string;
+    accessToken?: string;
     onEvent?: (event: LiveEvent) => void | Promise<void>;
   } = {},
 ) {
@@ -55,6 +56,11 @@ export function useLiveVoice(
 
   const start = useCallback(() => {
     if (!mounted.current || controller.current) return;
+    const accessToken = latest.current.accessToken;
+    if (!accessToken) {
+      setCall((previous) => ({ ...previous, error: "Please sign in again before starting a voice call." }));
+      return;
+    }
     const audio = audioRef.current;
     if (!audio) {
       setCall((previous) => ({ ...previous, error: "Voice playback is not mounted." }));
@@ -72,6 +78,7 @@ export function useLiveVoice(
     const voice = createLiveVoice({
       url: endpoint.href,
       audio,
+      accessToken,
       onEvent(event) {
         if (!mounted.current || controller.current !== voice) return;
         if (event.type === "app.connected") {
@@ -122,6 +129,7 @@ export function useLiveVoice(
 type LiveOptions = {
   url: string;
   audio: HTMLAudioElement;
+  accessToken: string;
   onEvent: (event: LiveEvent) => void;
 };
 
@@ -351,7 +359,7 @@ function createLiveVoice(options: LiveOptions) {
       deadline = setTimeout(() => fail("Voice session did not start"), 50_000);
       socket.onopen = () => {
         if (!starting()) return release();
-        send({ type: "app.start", sdp });
+        send({ type: "app.start", sdp, accessToken: options.accessToken });
       };
       socket.onmessage = ({ data }) => {
         try {

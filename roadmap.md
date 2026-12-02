@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Prepare a Codex handoff with the app/repository links and the complete original feature brief.
 - [ ] Generate one 14-day plan balancing every subject, topic, and upcoming exam.
 - [ ] Add a global chat-and-voice study assistant, readable answers, account-saved conversation threads, and pinned conversations.
 - [ ] Add independently signed-in student/teacher accounts, owner-only school-admin appointment, and admin-controlled teacher/student assignments.

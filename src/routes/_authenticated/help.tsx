@@ -9,6 +9,9 @@ import {
   MousePointer2,
   MessageCircleQuestion,
   Lightbulb,
+  School,
+  Library,
+  Github,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/help")({
@@ -59,12 +62,27 @@ const STEPS = [
   {
     icon: MessageCircleQuestion,
     title: "7. Ask for help anytime",
-    body: "On AI Planner, “Explain basics” gives a beginner-friendly explanation of any subject or topic, with key points and 5 practice questions. The chat box answers any study question with your subjects and exams in mind.",
+    body: "On AI Planner, “Explain basics” gives a beginner-friendly explanation of a subject or topic, with key points and practice questions. Open Assistant for study help or everyday conversation.",
   },
   {
     icon: Lightbulb,
     title: "8. Get daily coaching",
     body: "The Dashboard's “Exam countdown coach” gives a fresh motivational tip and a revision strategy based on how many days are left before your nearest exam.",
+  },
+  {
+    icon: MessageCircleQuestion,
+    title: "9. Chat or talk with StudyPilot",
+    body: "Open Assistant from any page to start a saved conversation. Pin important chats to keep them near the top. Choose Voice to speak naturally with StudyPilot.",
+  },
+  {
+    icon: School,
+    title: "10. Use your classroom",
+    body: "Teachers can take attendance, publish assignments, review student work, and share notes or study resources. Students can submit work and read feedback. School admins assign students to teachers; only the school owner appoints school admins.",
+  },
+  {
+    icon: Library,
+    title: "11. Reserve classroom resources",
+    body: "Teachers add rooms, classroom equipment, library books, and study slots. Assigned students choose a time and send a reservation request for teacher or school-admin review.",
   },
 ];
 
@@ -97,12 +115,16 @@ function HelpPage() {
           <MousePointer2 className="h-4 w-4 text-primary" /> Good to know
         </h2>
         <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-muted-foreground">
-          <li>Your data is private — every account only ever sees its own subjects, exams, and sessions.</li>
+          <li>Your personal study data stays private; classroom information is shared only with your assigned school accounts.</li>
           <li>Switch between light and dark mode from the sidebar (bottom on desktop, top bar on mobile).</li>
           <li>Missed a session? Mark it missed, then regenerate your plan — the AI will work the pending topics back in.</li>
           <li>Everything works on mobile: use the menu button in the top bar to navigate.</li>
         </ul>
       </div>
+
+      <p className="text-sm text-muted-foreground">
+        StudyPilot created by <a href="https://github.com/raseshcs07-cpu" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">Rasesh Agarwal <Github className="size-4" /></a>
+      </p>
     </div>
   );
 }

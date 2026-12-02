@@ -14,7 +14,10 @@ import {
   Menu,
   X,
   CircleHelp,
+  MessageCircle,
+  School,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -27,6 +30,8 @@ const NAV = [
   { to: "/exams", label: "Exams", icon: GraduationCap },
   { to: "/schedule", label: "Schedule", icon: CalendarDays },
   { to: "/planner", label: "AI Planner", icon: Sparkles },
+  { to: "/assistant", label: "Assistant", icon: MessageCircle },
+  { to: "/classroom", label: "Classroom", icon: School },
   { to: "/settings", label: "Settings", icon: SettingsIcon },
   { to: "/help", label: "How to use", icon: CircleHelp },
 ] as const;
@@ -148,6 +153,9 @@ function AuthenticatedLayout() {
           <Outlet />
         </main>
       </div>
+      <Button asChild className="fixed bottom-5 right-5 z-40 shadow-lg">
+        <Link to="/assistant"><MessageCircle /> Ask StudyPilot</Link>
+      </Button>
     </div>
   );
 }
