@@ -10,9 +10,15 @@ export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
       { title: "Settings — StudyPilot" },
-      { name: "description", content: "Set your daily study hours, preferred study time, and weekly off day." },
+      {
+        name: "description",
+        content: "Set your daily study hours, preferred study time, and weekly off day.",
+      },
       { property: "og:title", content: "Settings — StudyPilot" },
-      { property: "og:description", content: "Set your daily study hours, preferred study time, and weekly off day." },
+      {
+        property: "og:description",
+        content: "Set your daily study hours, preferred study time, and weekly off day.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -81,7 +87,9 @@ function SettingsPage() {
               onChange={(e) => setHours(Number(e.target.value))}
               className="flex-1 accent-primary"
             />
-            <span className="w-16 text-right text-sm font-semibold text-foreground">{hours}h/day</span>
+            <span className="w-16 text-right text-sm font-semibold text-foreground">
+              {hours}h/day
+            </span>
           </div>
         </div>
 
@@ -106,14 +114,20 @@ function SettingsPage() {
 
         <div>
           <label className="label">Weekly off day</label>
-          <select className="input capitalize" value={offDay} onChange={(e) => setOffDay(e.target.value)}>
+          <select
+            className="input capitalize"
+            value={offDay}
+            onChange={(e) => setOffDay(e.target.value)}
+          >
             {DAYS.map((d) => (
               <option key={d} value={d} className="capitalize">
                 {d}
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-muted-foreground">The planner never schedules sessions on this day.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            The planner never schedules sessions on this day.
+          </p>
         </div>
 
         <button onClick={save} className="btn-primary w-full" disabled={saving}>
