@@ -188,13 +188,13 @@ function VoicePanel({ hidden }: { hidden: boolean }) {
 
   const onEvent = useCallback((event: LiveEvent) => {
     if (event.type !== "session.input_transcript.delta" && event.type !== "session.output_transcript.delta") return;
-    if (typeof event.delta !== "string" || !event.delta) return;
+    if (typeof event["delta"] !== "string" || !event["delta"]) return;
     const role = event.type === "session.input_transcript.delta" ? "user" : "assistant";
-    const id = typeof event.item_id === "string" ? event.item_id : `${role}-${String(event.start_ms ?? 0)}`;
+    const id = typeof event["item_id"] === "string" ? event["item_id"] : `${role}-${String(event["start_ms"] ?? 0)}`;
     setCaptions((previous) => {
       const found = previous.findIndex((line) => line.id === id);
-      if (found < 0) return [...previous, { id, role, text: event.delta as string }];
-      return previous.map((line, index) => index === found ? { ...line, text: line.text + (event.delta as string) } : line);
+      if (found < 0) return [...previous, { id, role, text: event["delta"] as string }];
+      return previous.map((line, index) => index === found ? { ...line, text: line.text + (event["delta"] as string) } : line);
     });
   }, []);
   const call = useLiveVoice({ accessToken, onEvent });
@@ -236,6 +236,7 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
   const [messages, setMessages] = useState<UIMessage[]>([]);
   const [status, setStatus] = useState<ChatStatus>("ready");
   const [problem, setProblem] = useState("");
+  const [failedDraft, setFailedDraft] = useState("");
   const [voiceOpen, setVoiceOpen] = useState(false);
 
   const threadQuery = useQuery({
@@ -277,6 +278,7 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
     setMessages((previous) => [...previous, userMessage, { id: assistantId, role: "assistant", parts: [{ type: "text", text: "" }] }]);
     setStatus("submitted");
     setProblem("");
+    setFailedDraft("");
     requestAnimationFrame(() => textareaRef.current?.focus());
 
     const controller = new AbortController();
@@ -303,7 +305,7 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
       let answer = "";
       const handle = (event: StreamEvent) => {
         if (event.type === "delta") {
-          answer += event.delta;
+          answer += event["delta"];
           setStatus("streaming");
           setMessages((previous) => previous.map((message) => message.id === assistantId
             ? { ...message, parts: [{ type: "text", text: answer }] }
@@ -313,6 +315,7 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
           if (event.warning) setProblem(event.warning);
         } else {
           setProblem(event.error);
+          setFailedDraft(content);
         }
       };
       const parseFrames = () => {
@@ -340,6 +343,7 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
     } catch (error) {
       if (controller.signal.aborted) return;
       setProblem(error instanceof Error ? error.message : "StudyPilot could not answer just now.");
+      setFailedDraft(content);
       setStatus("error");
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
@@ -386,7 +390,15 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
         <VoicePanel hidden={!voiceOpen} />
         <Conversation className="min-h-0 flex-1">
           <ConversationContent className="mx-auto w-full max-w-3xl gap-5 px-4 py-6">
-            {threadQuery.isLoading || messageQuery.isLoading ? (
+            {threadQuery.isError || messageQuery.isError ? (
+              <div className="space-y-3 py-10 text-center text-sm text-destructive">
+                <p>Could not load this conversation. Please try again.</p>
+                <Button variant="outline" onClick={() => {
+                  void threadQuery.refetch();
+                  void messageQuery.refetch();
+                }}>Try again</Button>
+              </div>
+            ) : threadQuery.isLoading || messageQuery.isLoading ? (
               <p className="py-10 text-center text-sm text-muted-foreground">Opening conversation…</p>
             ) : messages.length === 0 ? (
               <ConversationEmptyState
@@ -409,7 +421,20 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
-        {problem && <p role="status" className="mx-auto w-full max-w-3xl px-4 pb-2 text-sm text-destructive">{problem}</p>}
+        {problem && (
+          <div role="status" className="mx-auto w-full max-w-3xl space-y-2 px-4 pb-2 text-sm text-destructive">
+            <p>{problem}</p>
+            {failedDraft && (
+              <Button variant="outline" size="sm" onClick={() => {
+                const input = textareaRef.current;
+                if (!input) return;
+                input.value = [input.value.trim(), failedDraft].filter(Boolean).join("\n");
+                input.focus();
+                setFailedDraft("");
+              }}>Copy message to composer</Button>
+            )}
+          </div>
+        )}
         <div className="mx-auto w-full max-w-3xl p-4 pt-2">
           <PromptInput onSubmit={sendMessage} className="border-border bg-background">
             <PromptInputTextarea
