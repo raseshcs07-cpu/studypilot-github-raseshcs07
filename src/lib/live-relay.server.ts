@@ -9,13 +9,12 @@ import {
   type LiveEvent,
   type LiveModel,
   type ResponsesInputItem,
-  type ResponsesRequest,
   type ResponsesResponse,
 } from "@lovable.dev/ai-gateway";
 
 export type LiveConfig = {
   liveModel: LiveModel;
-  backendModel: ResponsesRequest["model"];
+  backendModel: "openai/gpt-6-astra";
   openingInstructions?: string;
 };
 
@@ -166,20 +165,20 @@ async function answerQuestion(
           "Ask for missing details. The tool only calculates a draft; it does not save calendar events.",
         ...(!["openai/chat-latest"].includes(config.backendModel)
           ? {
-              reasoning: { effort: "medium", summary: "auto" },
-              include: ["reasoning.encrypted_content"],
+              reasoning: { effort: "medium" as const, summary: "auto" as const },
+              include: ["reasoning.encrypted_content" as const],
             }
           : {}),
         tools: [
           {
-            type: "function",
+            type: "function" as const,
             name: "plan_study_schedule",
             description: "Distribute study time across days and return a draft schedule.",
             parameters: {
-              type: "object",
+              type: "object" as const,
               properties: {
-                total_minutes: { type: "integer", minimum: 1, maximum: 10_080 },
-                days: { type: "integer", minimum: 1, maximum: 30 },
+                total_minutes: { type: "integer" as const, minimum: 1, maximum: 10_080 },
+                days: { type: "integer" as const, minimum: 1, maximum: 30 },
               },
               required: ["total_minutes", "days"],
               additionalProperties: false,
