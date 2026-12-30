@@ -149,8 +149,8 @@ function ClassroomPage() {
   const resources = resourcesQuery.data ?? [];
   const reservables = inventoryQuery.data ?? [];
   const bookings = bookingQuery.data ?? [];
-  const profileById = useMemo(() => new Map(profiles.map((profile) => [profile.user_id, profile])), [profiles]);
-  const resourceById = useMemo(() => new Map(reservables.map((resource) => [resource.id, resource])), [reservables]);
+  const profileById = useMemo(() => new Map((profileQuery.data ?? []).map((profile) => [profile.user_id, profile])), [profileQuery.data]);
+  const resourceById = useMemo(() => new Map((inventoryQuery.data ?? []).map((resource) => [resource.id, resource])), [inventoryQuery.data]);
 
   const refresh = async () => {
     await Promise.all([
@@ -194,7 +194,10 @@ function ClassroomPage() {
       attendance_date: attendanceDate,
       status: attendanceStatus[student.user_id] ?? attendanceQuery.data?.find((row) => row.student_id === student.user_id && row.attendance_date === attendanceDate)?.status ?? "present",
     }));
-    if (!rows.length) return toast.error("No students have been assigned to you yet.");
+    if (!rows.length) {
+      toast.error("No students have been assigned to you yet.");
+      return;
+    }
     const { error } = await supabase.from("attendance_records").upsert(rows, { onConflict: "student_id,attendance_date" });
     if (error) toast.error("Attendance could not be saved. Please check your classroom assignment.");
     else {
@@ -221,11 +224,15 @@ function ClassroomPage() {
   };
 
   const submitWork = async (assignment: Assignment) => {
-    if (!user || !submissionDrafts[assignment.id]?.trim()) return toast.error("Add your work before submitting.");
+    const content = submissionDrafts[assignment.id]?.trim();
+    if (!user || !content) {
+      toast.error("Add your work before submitting.");
+      return;
+    }
     const { error } = await supabase.from("assignment_submissions").upsert({
       assignment_id: assignment.id,
       student_id: user.id,
-      content: submissionDrafts[assignment.id].trim(),
+      content,
     }, { onConflict: "assignment_id,student_id" });
     if (error) toast.error("Your work could not be submitted.");
     else {
@@ -238,7 +245,10 @@ function ClassroomPage() {
     if (!user) return;
     const draft = reviewDrafts[submission.id] ?? { grade: submission.grade?.toString() ?? "", feedback: submission.feedback ?? "" };
     const grade = draft.grade.trim() ? Number(draft.grade) : null;
-    if (grade !== null && (!Number.isFinite(grade) || grade < 0 || grade > 100)) return toast.error("Enter a mark from 0 to 100.");
+    if (grade !== null && (!Number.isFinite(grade) || grade < 0 || grade > 100)) {
+      toast.error("Enter a mark from 0 to 100.");
+      return;
+    }
     const { error } = await supabase.from("assignment_submissions").update({
       grade,
       feedback: draft.feedback,
@@ -287,10 +297,16 @@ function ClassroomPage() {
   };
 
   const requestBooking = async () => {
-    if (!bookingResourceId || !bookingStart || !bookingEnd) return toast.error("Choose a resource and a start and end time.");
+    if (!bookingResourceId || !bookingStart || !bookingEnd) {
+      toast.error("Choose a resource and a start and end time.");
+      return;
+    }
     const start = new Date(bookingStart);
     const end = new Date(bookingEnd);
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) return toast.error("The end time must be after the start time.");
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+      toast.error("The end time must be after the start time.");
+      return;
+    }
     const { error } = await supabase.from("resource_reservations").insert({
       resource_id: bookingResourceId,
       student_id: user?.id ?? "",
