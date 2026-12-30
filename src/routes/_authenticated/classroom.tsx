@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { ClassroomProgressPanel } from "@/components/classroom-progress-panel";
 
 const OWNER_EMAIL = "agarwalrasesh96@gmail.com";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -20,7 +21,13 @@ const today = () => new Date().toISOString().slice(0, 10);
 type SchoolRole = "owner" | "school_admin" | "teacher" | "student";
 type SchoolProfile = { user_id: string; display_name: string | null; account_email: string | null };
 type TeacherStudent = { id: string; teacher_id: string; student_id: string };
-type Attendance = { student_id: string; attendance_date: string; status: string; note: string };
+type Attendance = {
+  student_id: string;
+  teacher_id: string;
+  attendance_date: string;
+  status: string;
+  note: string;
+};
 type Assignment = {
   id: string;
   teacher_id: string;
@@ -140,9 +147,8 @@ function ClassroomPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("attendance_records")
-        .select("student_id,attendance_date,status,note")
-        .order("attendance_date", { ascending: false })
-        .limit(150);
+        .select("student_id,teacher_id,attendance_date,status,note")
+        .order("attendance_date", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Attendance[];
     },
@@ -153,6 +159,7 @@ function ClassroomPage() {
       const { data, error } = await supabase
         .from("class_assignments")
         .select("id,teacher_id,title,instructions,subject,due_date")
+        .eq("record_kind", "assignment")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Assignment[];
@@ -463,6 +470,14 @@ function ClassroomPage() {
     }
   };
 
+  const progressLoading =
+    linksQuery.isLoading ||
+    attendanceQuery.isLoading ||
+    assignmentQuery.isLoading ||
+    submissionQuery.isLoading;
+  const progressFailed = Boolean(
+    linksQuery.error || attendanceQuery.error || assignmentQuery.error || submissionQuery.error,
+  );
   const loading = userQuery.isLoading || roleQuery.isLoading || profileQuery.isLoading;
   const failed = userQuery.error || roleQuery.error || profileQuery.error;
   if (loading)
@@ -501,6 +516,29 @@ function ClassroomPage() {
         </span>
       </header>
 
+      {progressLoading && (
+        <p className="text-sm text-muted-foreground">Loading classroom progress…</p>
+      )}
+      {progressFailed && (
+        <p role="alert" className="text-sm text-destructive">
+          Classroom progress could not be loaded.
+        </p>
+      )}
+      {user && !progressLoading && !progressFailed && (
+        <ClassroomProgressPanel
+          students={
+            isTeacher
+              ? myStudents
+              : [{ user_id: user.id, display_name: profileById.get(user.id)?.display_name ?? null }]
+          }
+          links={links}
+          assignments={assignments}
+          submissions={submissions}
+          attendance={attendanceQuery.data ?? []}
+          teacherView={isTeacher}
+          viewerId={user.id}
+        />
+      )}
       {isAdmin && (
         <section className="space-y-4 border-b border-border pb-7">
           <div>
