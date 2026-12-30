@@ -37,6 +37,8 @@ export interface Exam {
   exam_date: string;
   syllabus_topics: string;
   target_marks: number | null;
+  obtained_marks?: number | null;
+  maximum_marks?: number | null;
   created_at: string;
 }
 
