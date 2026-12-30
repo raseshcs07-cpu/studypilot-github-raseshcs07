@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Plus, Trash2, X, Loader2, GraduationCap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSubjects, useExams, todayStr } from "@/lib/queries";
+import { ExamResultEditor } from "@/components/exam-result-editor";
 
 export const Route = createFileRoute("/_authenticated/exams")({
   head: () => ({
@@ -56,10 +57,6 @@ function ExamsPage() {
     }
     if (!form.exam_date) {
       toast.error("Pick an exam date");
-      return;
-    }
-    if (form.exam_date < todayStr()) {
-      toast.error("Exam date must be in the future");
       return;
     }
     setSaving(true);
@@ -176,6 +173,7 @@ function ExamsPage() {
                   })}
                   {e.target_marks != null && ` · Target ${e.target_marks}`}
                 </p>
+                {e.exam_date <= todayStr() && <ExamResultEditor exam={e} />}
                 {e.syllabus_topics && (
                   <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
                     Syllabus: {e.syllabus_topics}
@@ -234,7 +232,6 @@ function ExamsPage() {
                   type="date"
                   className="input"
                   value={form.exam_date}
-                  min={todayStr()}
                   onChange={(e) => setForm({ ...form, exam_date: e.target.value })}
                 />
               </div>
