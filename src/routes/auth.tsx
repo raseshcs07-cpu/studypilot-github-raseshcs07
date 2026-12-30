@@ -11,7 +11,10 @@ export const Route = createFileRoute("/auth")({
       { title: "Sign in — StudyPilot" },
       { name: "description", content: "Sign in to StudyPilot to access your AI study plan." },
       { property: "og:title", content: "Sign in — StudyPilot" },
-      { property: "og:description", content: "Sign in to StudyPilot to access your AI study plan." },
+      {
+        property: "og:description",
+        content: "Sign in to StudyPilot to access your AI study plan.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -119,7 +122,9 @@ function AuthPage() {
 
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <label className="label" htmlFor="email">Email</label>
+              <label className="label" htmlFor="email">
+                Email
+              </label>
               <input
                 id="email"
                 type="email"
@@ -131,7 +136,9 @@ function AuthPage() {
               />
             </div>
             <div>
-              <label className="label" htmlFor="password">Password</label>
+              <label className="label" htmlFor="password">
+                Password
+              </label>
               <input
                 id="password"
                 type="password"
