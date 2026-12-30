@@ -152,6 +152,12 @@ export type Database = {
       }
       class_assignments: {
         Row: {
+          class_date: string | null
+          class_start: string | null
+          class_end: string | null
+          class_room: string | null
+          instructor_name: string | null
+          record_kind: string
           created_at: string
           due_date: string | null
           id: string
@@ -162,6 +168,12 @@ export type Database = {
           title: string
         }
         Insert: {
+          class_date?: string | null
+          class_start?: string | null
+          class_end?: string | null
+          class_room?: string | null
+          instructor_name?: string | null
+          record_kind?: string
           created_at?: string
           due_date?: string | null
           id?: string
@@ -172,6 +184,12 @@ export type Database = {
           title: string
         }
         Update: {
+          class_date?: string | null
+          class_start?: string | null
+          class_end?: string | null
+          class_room?: string | null
+          instructor_name?: string | null
+          record_kind?: string
           created_at?: string
           due_date?: string | null
           id?: string
@@ -224,6 +242,8 @@ export type Database = {
           subject_id: string
           syllabus_topics: string
           target_marks: number | null
+          obtained_marks: number | null
+          maximum_marks: number | null
           type: string
           user_id: string
         }
@@ -234,6 +254,8 @@ export type Database = {
           subject_id: string
           syllabus_topics?: string
           target_marks?: number | null
+          obtained_marks?: number | null
+          maximum_marks?: number | null
           type: string
           user_id: string
         }
@@ -244,6 +266,8 @@ export type Database = {
           subject_id?: string
           syllabus_topics?: string
           target_marks?: number | null
+          obtained_marks?: number | null
+          maximum_marks?: number | null
           type?: string
           user_id?: string
         }
@@ -265,6 +289,9 @@ export type Database = {
           display_name: string | null
           id: string
           preferred_time: string
+          student_bio: string | null
+          student_class: string | null
+          student_photo: string | null
           user_id: string
           weekly_off_day: string
         }
@@ -275,6 +302,9 @@ export type Database = {
           display_name?: string | null
           id?: string
           preferred_time?: string
+          student_bio?: string | null
+          student_class?: string | null
+          student_photo?: string | null
           user_id: string
           weekly_off_day?: string
         }
@@ -285,6 +315,9 @@ export type Database = {
           display_name?: string | null
           id?: string
           preferred_time?: string
+          student_bio?: string | null
+          student_class?: string | null
+          student_photo?: string | null
           user_id?: string
           weekly_off_day?: string
         }
