@@ -16,6 +16,7 @@ import {
   CircleHelp,
   MessageCircle,
   School,
+  CalendarRange,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +33,7 @@ const NAV = [
   { to: "/planner", label: "AI Planner", icon: Sparkles },
   { to: "/assistant", label: "Assistant", icon: MessageCircle },
   { to: "/classroom", label: "Classroom", icon: School },
+  { to: "/classes", label: "Classes", icon: CalendarRange },
   { to: "/settings", label: "Settings", icon: SettingsIcon },
   { to: "/help", label: "How to use", icon: CircleHelp },
 ] as const;
