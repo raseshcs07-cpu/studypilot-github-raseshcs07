@@ -5,6 +5,7 @@ import { Loader2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/lib/queries";
 import { DAYS } from "@/lib/types";
+import { StudentProfileEditor } from "@/components/student-profile-details";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -74,6 +75,7 @@ function SettingsPage() {
     <div className="max-w-xl space-y-6">
       <h1 className="text-2xl font-bold text-foreground">Settings</h1>
 
+      {profile && <StudentProfileEditor userId={profile.user_id} />}
       <div className="card space-y-5 p-6">
         <div>
           <label className="label">Daily study hours</label>
