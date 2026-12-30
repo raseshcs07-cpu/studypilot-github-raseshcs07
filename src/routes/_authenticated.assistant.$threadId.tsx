@@ -5,7 +5,10 @@ export const Route = createFileRoute("/_authenticated/assistant/$threadId")({
   head: () => ({
     meta: [
       { title: "Saved conversation — StudyPilot" },
-      { name: "description", content: "Continue a private saved conversation with the StudyPilot study assistant." },
+      {
+        name: "description",
+        content: "Continue a private saved conversation with the StudyPilot study assistant.",
+      },
       { property: "og:title", content: "Saved conversation — StudyPilot" },
       { property: "og:description", content: "Continue your private StudyPilot conversation." },
       { property: "og:type", content: "website" },
