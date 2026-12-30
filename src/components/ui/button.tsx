@@ -22,6 +22,7 @@ const buttonVariants = cva(
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",
+        "icon-sm": "h-7 w-7",
       },
     },
     defaultVariants: {
@@ -46,4 +47,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = "Button";
 
+// The shared variant helper is also used by other UI components.
+// eslint-disable-next-line react-refresh/only-export-components
 export { Button, buttonVariants };
