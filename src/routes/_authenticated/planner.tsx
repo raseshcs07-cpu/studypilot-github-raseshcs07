@@ -11,9 +11,17 @@ export const Route = createFileRoute("/_authenticated/planner")({
   head: () => ({
     meta: [
       { title: "AI Planner — StudyPilot" },
-      { name: "description", content: "Generate your AI study plan, get basics explained, and chat with your study assistant." },
+      {
+        name: "description",
+        content:
+          "Generate your AI study plan, get basics explained, and chat with your study assistant.",
+      },
       { property: "og:title", content: "AI Planner — StudyPilot" },
-      { property: "og:description", content: "Generate your AI study plan, get basics explained, and chat with your study assistant." },
+      {
+        property: "og:description",
+        content:
+          "Generate your AI study plan, get basics explained, and chat with your study assistant.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -74,7 +82,9 @@ function PlannerPage() {
       const subject = subjects.find((s) => s.id === subjectId);
       const topic = topicId ? topics.find((t) => t.id === topicId) : undefined;
       if (!subject) throw new Error("Subject not found");
-      const result = await runExplain({ data: { subjectName: subject.name, topicTitle: topic?.title } });
+      const result = await runExplain({
+        data: { subjectName: subject.name, topicTitle: topic?.title },
+      });
       setExplanation(result);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Explanation failed");
@@ -117,14 +127,26 @@ function PlannerPage() {
               Regenerating replaces upcoming planned sessions.
             </p>
           </div>
-          <button onClick={generate} className="btn-primary" disabled={planning || !subjects.length}>
-            {planning ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+          <button
+            onClick={generate}
+            className="btn-primary"
+            disabled={planning || !subjects.length}
+          >
+            {planning ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4" />
+            )}
             {planning ? "Generating…" : "Generate my plan"}
           </button>
         </div>
         {!subjects.length && (
           <p className="mt-3 text-sm text-muted-foreground">
-            Add subjects first on the <Link to="/subjects" className="font-medium text-primary hover:underline">Subjects</Link> page.
+            Add subjects first on the{" "}
+            <Link to="/subjects" className="font-medium text-primary hover:underline">
+              Subjects
+            </Link>{" "}
+            page.
           </p>
         )}
         {planning && (
@@ -140,7 +162,11 @@ function PlannerPage() {
       <div className="card p-5">
         <h2 className="font-semibold text-foreground">Explain basics</h2>
         <div className="mt-3 flex flex-wrap gap-2">
-          <select className="input max-w-xs" value={explainTarget} onChange={(e) => setExplainTarget(e.target.value)}>
+          <select
+            className="input max-w-xs"
+            value={explainTarget}
+            onChange={(e) => setExplainTarget(e.target.value)}
+          >
             <option value="">Choose a subject or topic…</option>
             {subjects.map((s) => (
               <optgroup key={s.id} label={s.name}>
@@ -156,13 +182,19 @@ function PlannerPage() {
             ))}
           </select>
           <button onClick={explain} className="btn-outline" disabled={explaining || !explainTarget}>
-            {explaining ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookOpen className="h-4 w-4" />}
+            {explaining ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <BookOpen className="h-4 w-4" />
+            )}
             {explaining ? "Explaining…" : "Explain"}
           </button>
         </div>
         {explanation && (
           <div className="mt-4 space-y-4">
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{explanation.explanation}</p>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+              {explanation.explanation}
+            </p>
             {explanation.keyPoints.length > 0 && (
               <div>
                 <h3 className="mb-2 text-sm font-semibold text-foreground">Key points</h3>
@@ -229,7 +261,12 @@ function PlannerPage() {
             onKeyDown={(e) => e.key === "Enter" && sendChat()}
             maxLength={2000}
           />
-          <button onClick={sendChat} className="btn-primary px-3" disabled={chatting || !input.trim()} aria-label="Send">
+          <button
+            onClick={sendChat}
+            className="btn-primary px-3"
+            disabled={chatting || !input.trim()}
+            aria-label="Send"
+          >
             <Send className="h-4 w-4" />
           </button>
         </div>
