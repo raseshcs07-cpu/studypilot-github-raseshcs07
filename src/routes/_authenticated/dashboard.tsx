@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSubjects, useExams, useSessions, todayStr } from "@/lib/queries";
 import { examCoach } from "@/lib/ai.functions";
 import { SUBJECT_COLORS } from "@/lib/types";
+import { starterChoice, showStarterSuggestion, type StarterChoice } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -38,7 +39,8 @@ function daysUntil(dateStr: string): number {
 
 function Dashboard() {
   const qc = useQueryClient();
-  const { data: subjects = [], isLoading: loadingSubjects } = useSubjects();
+  const navigate = useNavigate();
+  const { data: subjects = [], isLoading: loadingSubjects, isError: subjectsFailed } = useSubjects();
   const { data: exams = [] } = useExams();
   const today = todayStr();
   const weekAgo = new Date(Date.now() - 6 * 86400000);
@@ -48,6 +50,58 @@ function Dashboard() {
   const [coach, setCoach] = useState<{ tip: string; strategy: string; daysLeft: number } | null>(null);
   const [coachLoading, setCoachLoading] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [choice, setChoice] = useState<StarterChoice | null>(null);
+  const [onboardingReady, setOnboardingReady] = useState(false);
+  const [onboardingError, setOnboardingError] = useState(false);
+  const [savingChoice, setSavingChoice] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const existingMarked = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    setOnboardingError(false);
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (!active) return;
+      if (error || !data.user) {
+        setOnboardingError(true);
+        return;
+      }
+      setChoice(starterChoice(data.user.user_metadata));
+      setOnboardingReady(true);
+    }).catch(() => {
+      if (active) setOnboardingError(true);
+    });
+    return () => { active = false; };
+  }, [loadAttempt]);
+
+  const saveChoice = async (next: StarterChoice) => {
+    const { error } = await supabase.auth.updateUser({
+      data: { studypilot_starter_choice: next },
+    });
+    if (error) throw error;
+    setChoice(next);
+  };
+
+  useEffect(() => {
+    if (!onboardingReady || loadingSubjects || subjectsFailed || choice !== null ||
+        subjects.length === 0 || existingMarked.current) return;
+    existingMarked.current = true;
+    supabase.auth.updateUser({ data: { studypilot_starter_choice: "existing" } })
+      .then(({ error }) => { if (!error) setChoice("existing"); })
+      .catch(() => { /* Existing subjects already hide the suggestion. */ });
+  }, [onboardingReady, loadingSubjects, subjectsFailed, choice, subjects.length]);
+
+  const finishWithoutStarters = async (next: "started" | "dismissed") => {
+    setSavingChoice(true);
+    try {
+      await saveChoice(next);
+      if (next === "started") await navigate({ to: "/subjects" });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save your choice");
+    } finally {
+      setSavingChoice(false);
+    }
+  };
 
   const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
   const todaysSessions = sessions.filter((s) => s.date === today);
@@ -118,34 +172,47 @@ function Dashboard() {
       const { data: session } = await supabase.auth.getSession();
       const userId = session.session?.user.id;
       if (!userId) throw new Error("Not signed in");
+      await saveChoice("adding");
+      const { data: current, error: currentError } = await supabase
+        .from("subjects").select("id,name").eq("user_id", userId);
+      if (currentError) throw currentError;
       const starters = [
         { name: "Mathematics", color: SUBJECT_COLORS[0], difficulty: 4, priority: 5, basics_level: "beginner", topics: ["Algebra basics", "Linear equations", "Quadratic equations"] },
         { name: "Physics", color: SUBJECT_COLORS[3], difficulty: 4, priority: 4, basics_level: "beginner", topics: ["Units & measurement", "Motion in a straight line", "Newton's laws"] },
         { name: "English", color: SUBJECT_COLORS[1], difficulty: 2, priority: 3, basics_level: "intermediate", topics: ["Grammar fundamentals", "Reading comprehension"] },
       ];
       for (const st of starters) {
-        const { data: subj, error } = await supabase
-          .from("subjects")
-          .insert({ user_id: userId, name: st.name, color: st.color, difficulty: st.difficulty, priority: st.priority, basics_level: st.basics_level })
-          .select()
-          .single();
-        if (error) throw error;
-        const topicRows = st.topics.map((title, i) => ({
-          user_id: userId,
-          subject_id: subj.id,
-          title,
-          is_basic: i === 0,
-          estimated_hours: 2,
-        }));
-        const { error: tErr } = await supabase.from("topics").insert(topicRows);
-        if (tErr) throw tErr;
+        let subjectId = current.find((item) => item.name.toLowerCase() === st.name.toLowerCase())?.id;
+        if (!subjectId) {
+          const { data: subject, error } = await supabase.from("subjects")
+            .insert({ user_id: userId, name: st.name, color: st.color, difficulty: st.difficulty, priority: st.priority, basics_level: st.basics_level })
+            .select("id").single();
+          if (error) throw error;
+          subjectId = subject.id;
+        }
+        const { data: existingTopics, error: topicsError } = await supabase.from("topics")
+          .select("title").eq("user_id", userId).eq("subject_id", subjectId);
+        if (topicsError) throw topicsError;
+        const titles = new Set(existingTopics.map((topic) => topic.title.toLowerCase()));
+        const topicRows = st.topics.flatMap((title, i) => titles.has(title.toLowerCase()) ? [] : [{
+          user_id: userId, subject_id: subjectId, title, is_basic: i === 0, estimated_hours: 2,
+        }]);
+        if (topicRows.length) {
+          const { error } = await supabase.from("topics").insert(topicRows);
+          if (error) throw error;
+        }
       }
+      await saveChoice("added");
       toast.success("Starter subjects added — edit or delete them anytime");
       qc.invalidateQueries({ queryKey: ["subjects"] });
       qc.invalidateQueries({ queryKey: ["topics"] });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not add starters");
     } finally {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["subjects"] }),
+        qc.invalidateQueries({ queryKey: ["topics"] }),
+      ]);
       setSeeding(false);
     }
   };
@@ -172,20 +239,30 @@ function Dashboard() {
         </div>
       </div>
 
-      {subjects.length === 0 && (
+      {onboardingReady && !subjectsFailed && showStarterSuggestion(choice, subjects.length) && (
         <div className="card border-dashed p-6 text-center">
           <h2 className="text-lg font-semibold text-foreground">Welcome to StudyPilot</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             Start by adding your subjects — or grab a ready-made starter set you can edit.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <button onClick={addStarterSubjects} className="btn-primary" disabled={seeding}>
-              <Plus className="h-4 w-4" /> {seeding ? "Adding…" : "Add starter subjects"}
+            <button onClick={addStarterSubjects} className="btn-primary" disabled={seeding || savingChoice}>
+              <Plus className="h-4 w-4" /> {seeding ? "Adding…" : choice === "adding" ? "Resume adding starters" : "Add starter subjects"}
             </button>
-            <Link to="/subjects" className="btn-outline">
+            <button onClick={() => finishWithoutStarters("started")} className="btn-outline" disabled={seeding || savingChoice}>
               Add my own <ArrowRight className="h-4 w-4" />
-            </Link>
+            </button>
+            <button onClick={() => finishWithoutStarters("dismissed")} className="btn-ghost" disabled={seeding || savingChoice}>
+              Dismiss suggestions
+            </button>
           </div>
+        </div>
+      )}
+
+      {onboardingError && (
+        <div className="card p-4 text-sm">
+          Could not load your starter preferences.{" "}
+          <button className="font-medium text-primary underline" onClick={() => setLoadAttempt((n) => n + 1)}>Retry</button>
         </div>
       )}
 
