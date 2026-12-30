@@ -18,7 +18,11 @@ export const Route = createFileRoute("/_authenticated/help")({
   head: () => ({
     meta: [
       { title: "How to use — StudyPilot" },
-      { name: "description", content: "Step-by-step guide to using StudyPilot: subjects, exams, AI plan generation, schedule, and settings." },
+      {
+        name: "description",
+        content:
+          "Step-by-step guide to using StudyPilot: subjects, exams, AI plan generation, schedule, and settings.",
+      },
       { property: "og:title", content: "How to use — StudyPilot" },
       { property: "og:description", content: "Step-by-step guide to using StudyPilot." },
       { property: "og:type", content: "website" },
@@ -115,15 +119,32 @@ function HelpPage() {
           <MousePointer2 className="h-4 w-4 text-primary" /> Good to know
         </h2>
         <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-muted-foreground">
-          <li>Your personal study data stays private; classroom information is shared only with your assigned school accounts.</li>
-          <li>Switch between light and dark mode from the sidebar (bottom on desktop, top bar on mobile).</li>
-          <li>Missed a session? Mark it missed, then regenerate your plan — the AI will work the pending topics back in.</li>
+          <li>
+            Your personal study data stays private; classroom information is shared only with your
+            assigned school accounts.
+          </li>
+          <li>
+            Switch between light and dark mode from the sidebar (bottom on desktop, top bar on
+            mobile).
+          </li>
+          <li>
+            Missed a session? Mark it missed, then regenerate your plan — the AI will work the
+            pending topics back in.
+          </li>
           <li>Everything works on mobile: use the menu button in the top bar to navigate.</li>
         </ul>
       </div>
 
       <p className="text-sm text-muted-foreground">
-        StudyPilot created by <a href="https://github.com/raseshcs07-cpu" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">Rasesh Agarwal <Github className="size-4" /></a>
+        StudyPilot created by{" "}
+        <a
+          href="https://github.com/raseshcs07-cpu"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+        >
+          Rasesh Agarwal <Github className="size-4" />
+        </a>
       </p>
     </div>
   );
