@@ -4,15 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Check, X, Flame, Sparkles, Plus, ArrowRight } from "lucide-react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useSubjects, useExams, useSessions, todayStr } from "@/lib/queries";
 import { examCoach } from "@/lib/ai.functions";
@@ -23,9 +15,15 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard — StudyPilot" },
-      { name: "description", content: "Today's tasks, exam countdowns, weekly progress, and your study streak." },
+      {
+        name: "description",
+        content: "Today's tasks, exam countdowns, weekly progress, and your study streak.",
+      },
       { property: "og:title", content: "Dashboard — StudyPilot" },
-      { property: "og:description", content: "Today's tasks, exam countdowns, weekly progress, and your study streak." },
+      {
+        property: "og:description",
+        content: "Today's tasks, exam countdowns, weekly progress, and your study streak.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -34,20 +32,29 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function daysUntil(dateStr: string): number {
-  return Math.ceil((new Date(dateStr + "T00:00:00").getTime() - new Date(todayStr() + "T00:00:00").getTime()) / 86400000);
+  return Math.ceil(
+    (new Date(dateStr + "T00:00:00").getTime() - new Date(todayStr() + "T00:00:00").getTime()) /
+      86400000,
+  );
 }
 
 function Dashboard() {
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const { data: subjects = [], isLoading: loadingSubjects, isError: subjectsFailed } = useSubjects();
+  const {
+    data: subjects = [],
+    isLoading: loadingSubjects,
+    isError: subjectsFailed,
+  } = useSubjects();
   const { data: exams = [] } = useExams();
   const today = todayStr();
   const weekAgo = new Date(Date.now() - 6 * 86400000);
   const weekAgoStr = `${weekAgo.getFullYear()}-${String(weekAgo.getMonth() + 1).padStart(2, "0")}-${String(weekAgo.getDate()).padStart(2, "0")}`;
   const { data: sessions = [], isLoading: loadingSessions } = useSessions(weekAgoStr);
   const callCoach = useServerFn(examCoach);
-  const [coach, setCoach] = useState<{ tip: string; strategy: string; daysLeft: number } | null>(null);
+  const [coach, setCoach] = useState<{ tip: string; strategy: string; daysLeft: number } | null>(
+    null,
+  );
   const [coachLoading, setCoachLoading] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [choice, setChoice] = useState<StarterChoice | null>(null);
@@ -60,18 +67,23 @@ function Dashboard() {
   useEffect(() => {
     let active = true;
     setOnboardingError(false);
-    supabase.auth.getUser().then(({ data, error }) => {
-      if (!active) return;
-      if (error || !data.user) {
-        setOnboardingError(true);
-        return;
-      }
-      setChoice(starterChoice(data.user.user_metadata));
-      setOnboardingReady(true);
-    }).catch(() => {
-      if (active) setOnboardingError(true);
-    });
-    return () => { active = false; };
+    supabase.auth
+      .getUser()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error || !data.user) {
+          setOnboardingError(true);
+          return;
+        }
+        setChoice(starterChoice(data.user.user_metadata));
+        setOnboardingReady(true);
+      })
+      .catch(() => {
+        if (active) setOnboardingError(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [loadAttempt]);
 
   const saveChoice = async (next: StarterChoice) => {
@@ -83,12 +95,24 @@ function Dashboard() {
   };
 
   useEffect(() => {
-    if (!onboardingReady || loadingSubjects || subjectsFailed || choice !== null ||
-        subjects.length === 0 || existingMarked.current) return;
+    if (
+      !onboardingReady ||
+      loadingSubjects ||
+      subjectsFailed ||
+      choice !== null ||
+      subjects.length === 0 ||
+      existingMarked.current
+    )
+      return;
     existingMarked.current = true;
-    supabase.auth.updateUser({ data: { studypilot_starter_choice: "existing" } })
-      .then(({ error }) => { if (!error) setChoice("existing"); })
-      .catch(() => { /* Existing subjects already hide the suggestion. */ });
+    supabase.auth
+      .updateUser({ data: { studypilot_starter_choice: "existing" } })
+      .then(({ error }) => {
+        if (!error) setChoice("existing");
+      })
+      .catch(() => {
+        /* Existing subjects already hide the suggestion. */
+      });
   }, [onboardingReady, loadingSubjects, subjectsFailed, choice, subjects.length]);
 
   const finishWithoutStarters = async (next: "started" | "dismissed") => {
@@ -174,29 +198,76 @@ function Dashboard() {
       if (!userId) throw new Error("Not signed in");
       await saveChoice("adding");
       const { data: current, error: currentError } = await supabase
-        .from("subjects").select("id,name").eq("user_id", userId);
+        .from("subjects")
+        .select("id,name")
+        .eq("user_id", userId);
       if (currentError) throw currentError;
       const starters = [
-        { name: "Mathematics", color: SUBJECT_COLORS[0], difficulty: 4, priority: 5, basics_level: "beginner", topics: ["Algebra basics", "Linear equations", "Quadratic equations"] },
-        { name: "Physics", color: SUBJECT_COLORS[3], difficulty: 4, priority: 4, basics_level: "beginner", topics: ["Units & measurement", "Motion in a straight line", "Newton's laws"] },
-        { name: "English", color: SUBJECT_COLORS[1], difficulty: 2, priority: 3, basics_level: "intermediate", topics: ["Grammar fundamentals", "Reading comprehension"] },
+        {
+          name: "Mathematics",
+          color: SUBJECT_COLORS[0],
+          difficulty: 4,
+          priority: 5,
+          basics_level: "beginner",
+          topics: ["Algebra basics", "Linear equations", "Quadratic equations"],
+        },
+        {
+          name: "Physics",
+          color: SUBJECT_COLORS[3],
+          difficulty: 4,
+          priority: 4,
+          basics_level: "beginner",
+          topics: ["Units & measurement", "Motion in a straight line", "Newton's laws"],
+        },
+        {
+          name: "English",
+          color: SUBJECT_COLORS[1],
+          difficulty: 2,
+          priority: 3,
+          basics_level: "intermediate",
+          topics: ["Grammar fundamentals", "Reading comprehension"],
+        },
       ];
       for (const st of starters) {
-        let subjectId = current.find((item) => item.name.toLowerCase() === st.name.toLowerCase())?.id;
+        let subjectId = current.find(
+          (item) => item.name.toLowerCase() === st.name.toLowerCase(),
+        )?.id;
         if (!subjectId) {
-          const { data: subject, error } = await supabase.from("subjects")
-            .insert({ user_id: userId, name: st.name, color: st.color, difficulty: st.difficulty, priority: st.priority, basics_level: st.basics_level })
-            .select("id").single();
+          const { data: subject, error } = await supabase
+            .from("subjects")
+            .insert({
+              user_id: userId,
+              name: st.name,
+              color: st.color,
+              difficulty: st.difficulty,
+              priority: st.priority,
+              basics_level: st.basics_level,
+            })
+            .select("id")
+            .single();
           if (error) throw error;
           subjectId = subject.id;
         }
-        const { data: existingTopics, error: topicsError } = await supabase.from("topics")
-          .select("title").eq("user_id", userId).eq("subject_id", subjectId);
+        const { data: existingTopics, error: topicsError } = await supabase
+          .from("topics")
+          .select("title")
+          .eq("user_id", userId)
+          .eq("subject_id", subjectId);
         if (topicsError) throw topicsError;
         const titles = new Set(existingTopics.map((topic) => topic.title.toLowerCase()));
-        const topicRows = st.topics.flatMap((title, i) => titles.has(title.toLowerCase()) ? [] : [{
-          user_id: userId, subject_id: subjectId, title, is_basic: i === 0, estimated_hours: 2,
-        }]);
+        const topicRows = st.topics.flatMap((title, i) =>
+          titles.has(title.toLowerCase())
+            ? []
+            : [
+                {
+                  user_id: userId,
+                  subject_id: subjectId,
+                  title,
+                  is_basic: i === 0,
+                  estimated_hours: 2,
+                },
+              ],
+        );
         if (topicRows.length) {
           const { error } = await supabase.from("topics").insert(topicRows);
           if (error) throw error;
@@ -231,7 +302,11 @@ function Dashboard() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
           <p className="text-sm text-muted-foreground">
-            {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+            {new Date().toLocaleDateString(undefined, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            })}
           </p>
         </div>
         <div className="badge bg-accent text-accent-foreground">
@@ -246,13 +321,30 @@ function Dashboard() {
             Start by adding your subjects — or grab a ready-made starter set you can edit.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <button onClick={addStarterSubjects} className="btn-primary" disabled={seeding || savingChoice}>
-              <Plus className="h-4 w-4" /> {seeding ? "Adding…" : choice === "adding" ? "Resume adding starters" : "Add starter subjects"}
+            <button
+              onClick={addStarterSubjects}
+              className="btn-primary"
+              disabled={seeding || savingChoice}
+            >
+              <Plus className="h-4 w-4" />{" "}
+              {seeding
+                ? "Adding…"
+                : choice === "adding"
+                  ? "Resume adding starters"
+                  : "Add starter subjects"}
             </button>
-            <button onClick={() => finishWithoutStarters("started")} className="btn-outline" disabled={seeding || savingChoice}>
+            <button
+              onClick={() => finishWithoutStarters("started")}
+              className="btn-outline"
+              disabled={seeding || savingChoice}
+            >
               Add my own <ArrowRight className="h-4 w-4" />
             </button>
-            <button onClick={() => finishWithoutStarters("dismissed")} className="btn-ghost" disabled={seeding || savingChoice}>
+            <button
+              onClick={() => finishWithoutStarters("dismissed")}
+              className="btn-ghost"
+              disabled={seeding || savingChoice}
+            >
               Dismiss suggestions
             </button>
           </div>
@@ -262,16 +354,23 @@ function Dashboard() {
       {onboardingError && (
         <div className="card p-4 text-sm">
           Could not load your starter preferences.{" "}
-          <button className="font-medium text-primary underline" onClick={() => setLoadAttempt((n) => n + 1)}>Retry</button>
+          <button
+            className="font-medium text-primary underline"
+            onClick={() => setLoadAttempt((n) => n + 1)}
+          >
+            Retry
+          </button>
         </div>
       )}
 
       {/* Exam countdowns */}
       <div className="grid gap-4 sm:grid-cols-2">
-        {([
-          { label: "Mid Exam", exam: nextMid },
-          { label: "End Exam", exam: nextEnd },
-        ] as const).map(({ label, exam }) => (
+        {(
+          [
+            { label: "Mid Exam", exam: nextMid },
+            { label: "End Exam", exam: nextEnd },
+          ] as const
+        ).map(({ label, exam }) => (
           <div key={label} className="card p-5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-muted-foreground">{label}</span>
@@ -291,7 +390,9 @@ function Dashboard() {
               <>
                 <div className="mt-2 text-3xl font-bold text-foreground">
                   {daysUntil(exam.exam_date)}
-                  <span className="ml-1 text-base font-medium text-muted-foreground">days left</span>
+                  <span className="ml-1 text-base font-medium text-muted-foreground">
+                    days left
+                  </span>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {new Date(exam.exam_date + "T00:00:00").toLocaleDateString(undefined, {
@@ -349,8 +450,14 @@ function Dashboard() {
             {todaysSessions.map((s) => {
               const subj = s.subject_id ? subjectMap.get(s.subject_id) : undefined;
               return (
-                <li key={s.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
-                  <span className="h-8 w-1.5 rounded-full" style={{ backgroundColor: subj?.color ?? "#94a3b8" }} />
+                <li
+                  key={s.id}
+                  className="flex items-center gap-3 rounded-lg border border-border p-3"
+                >
+                  <span
+                    className="h-8 w-1.5 rounded-full"
+                    style={{ backgroundColor: subj?.color ?? "#94a3b8" }}
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">
                       {subj?.name ?? "Study session"}
@@ -362,15 +469,25 @@ function Dashboard() {
                   </div>
                   {s.status === "planned" ? (
                     <div className="flex gap-1">
-                      <button onClick={() => setStatus(s.id, "done")} className="btn-ghost px-2 text-success" aria-label="Mark done">
+                      <button
+                        onClick={() => setStatus(s.id, "done")}
+                        className="btn-ghost px-2 text-success"
+                        aria-label="Mark done"
+                      >
                         <Check className="h-4 w-4" />
                       </button>
-                      <button onClick={() => setStatus(s.id, "missed")} className="btn-ghost px-2 text-destructive" aria-label="Mark missed">
+                      <button
+                        onClick={() => setStatus(s.id, "missed")}
+                        className="btn-ghost px-2 text-destructive"
+                        aria-label="Mark missed"
+                      >
                         <X className="h-4 w-4" />
                       </button>
                     </div>
                   ) : (
-                    <span className={`badge ${s.status === "done" ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
+                    <span
+                      className={`badge ${s.status === "done" ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}
+                    >
                       {s.status}
                     </span>
                   )}
@@ -388,8 +505,19 @@ function Dashboard() {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-              <XAxis dataKey="day" tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }} axisLine={false} tickLine={false} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }} axisLine={false} tickLine={false} width={24} />
+              <XAxis
+                dataKey="day"
+                tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
+                axisLine={false}
+                tickLine={false}
+                width={24}
+              />
               <Tooltip
                 contentStyle={{
                   backgroundColor: "var(--color-card)",
@@ -399,7 +527,12 @@ function Dashboard() {
                   fontSize: 13,
                 }}
               />
-              <Bar dataKey="planned" name="Planned" fill="var(--color-muted)" radius={[4, 4, 0, 0]} />
+              <Bar
+                dataKey="planned"
+                name="Planned"
+                fill="var(--color-muted)"
+                radius={[4, 4, 0, 0]}
+              />
               <Bar dataKey="done" name="Done" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
