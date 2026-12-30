@@ -11,9 +11,15 @@ export const Route = createFileRoute("/_authenticated/subjects")({
   head: () => ({
     meta: [
       { title: "Subjects — StudyPilot" },
-      { name: "description", content: "Manage your subjects, difficulty, priority, and topic checklists." },
+      {
+        name: "description",
+        content: "Manage your subjects, difficulty, priority, and topic checklists.",
+      },
       { property: "og:title", content: "Subjects — StudyPilot" },
-      { property: "og:description", content: "Manage your subjects, difficulty, priority, and topic checklists." },
+      {
+        property: "og:description",
+        content: "Manage your subjects, difficulty, priority, and topic checklists.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -21,7 +27,13 @@ export const Route = createFileRoute("/_authenticated/subjects")({
   component: SubjectsPage,
 });
 
-const emptyForm: { name: string; color: string; difficulty: number; priority: number; basics_level: Subject["basics_level"] } = { name: "", color: SUBJECT_COLORS[0], difficulty: 3, priority: 3, basics_level: "beginner" };
+const emptyForm: {
+  name: string;
+  color: string;
+  difficulty: number;
+  priority: number;
+  basics_level: Subject["basics_level"];
+} = { name: "", color: SUBJECT_COLORS[0], difficulty: 3, priority: 3, basics_level: "beginner" };
 
 function SubjectsPage() {
   const qc = useQueryClient();
@@ -46,7 +58,13 @@ function SubjectsPage() {
 
   const openEdit = (s: Subject) => {
     setEditing(s);
-    setForm({ name: s.name, color: s.color, difficulty: s.difficulty, priority: s.priority, basics_level: s.basics_level });
+    setForm({
+      name: s.name,
+      color: s.color,
+      difficulty: s.difficulty,
+      priority: s.priority,
+      basics_level: s.basics_level,
+    });
     setFormOpen(true);
   };
 
@@ -61,13 +79,16 @@ function SubjectsPage() {
       const userId = session.session?.user.id;
       if (!userId) throw new Error("Not signed in");
       if (editing) {
-        const { error } = await supabase.from("subjects").update({
-          name: form.name.trim(),
-          color: form.color,
-          difficulty: form.difficulty,
-          priority: form.priority,
-          basics_level: form.basics_level,
-        }).eq("id", editing.id);
+        const { error } = await supabase
+          .from("subjects")
+          .update({
+            name: form.name.trim(),
+            color: form.color,
+            difficulty: form.difficulty,
+            priority: form.priority,
+            basics_level: form.basics_level,
+          })
+          .eq("id", editing.id);
         if (error) throw error;
         toast.success("Subject updated");
       } else {
@@ -122,7 +143,12 @@ function SubjectsPage() {
   };
 
   const cycleTopicStatus = async (topicId: string, current: string) => {
-    const next = current === "not_started" ? "in_progress" : current === "in_progress" ? "done" : "not_started";
+    const next =
+      current === "not_started"
+        ? "in_progress"
+        : current === "in_progress"
+          ? "done"
+          : "not_started";
     const { error } = await supabase.from("topics").update({ status: next }).eq("id", topicId);
     if (error) toast.error(error.message);
     else refresh();
@@ -153,7 +179,9 @@ function SubjectsPage() {
 
       {subjects.length === 0 ? (
         <div className="card border-dashed p-10 text-center">
-          <p className="text-muted-foreground">No subjects yet. Add your first subject to start planning.</p>
+          <p className="text-muted-foreground">
+            No subjects yet. Add your first subject to start planning.
+          </p>
           <button onClick={openAdd} className="btn-primary mt-4">
             <Plus className="h-4 w-4" /> Add subject
           </button>
@@ -176,10 +204,18 @@ function SubjectsPage() {
                     </div>
                   </div>
                   <div className="flex gap-1">
-                    <button onClick={() => openEdit(s)} className="btn-ghost px-2" aria-label="Edit">
+                    <button
+                      onClick={() => openEdit(s)}
+                      className="btn-ghost px-2"
+                      aria-label="Edit"
+                    >
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button onClick={() => remove(s)} className="btn-ghost px-2 text-destructive" aria-label="Delete">
+                    <button
+                      onClick={() => remove(s)}
+                      className="btn-ghost px-2 text-destructive"
+                      aria-label="Delete"
+                    >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
@@ -197,17 +233,31 @@ function SubjectsPage() {
                   ) : (
                     <ul className="space-y-1">
                       {subjectTopics.map((t) => (
-                        <li key={t.id} className="group flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted">
-                          <button onClick={() => cycleTopicStatus(t.id, t.status)} aria-label="Toggle status">
+                        <li
+                          key={t.id}
+                          className="group flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted"
+                        >
+                          <button
+                            onClick={() => cycleTopicStatus(t.id, t.status)}
+                            aria-label="Toggle status"
+                          >
                             {t.status === "done" ? (
                               <CheckCircle2 className="h-4 w-4 text-success" />
                             ) : (
-                              <Circle className={`h-4 w-4 ${t.status === "in_progress" ? "text-warning" : "text-muted-foreground"}`} />
+                              <Circle
+                                className={`h-4 w-4 ${t.status === "in_progress" ? "text-warning" : "text-muted-foreground"}`}
+                              />
                             )}
                           </button>
-                          <span className={`flex-1 text-sm ${t.status === "done" ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                          <span
+                            className={`flex-1 text-sm ${t.status === "done" ? "text-muted-foreground line-through" : "text-foreground"}`}
+                          >
                             {t.title}
-                            {t.is_basic && <span className="badge ml-2 bg-accent text-accent-foreground">basic</span>}
+                            {t.is_basic && (
+                              <span className="badge ml-2 bg-accent text-accent-foreground">
+                                basic
+                              </span>
+                            )}
                           </span>
                           <button
                             onClick={() => deleteTopic(t.id)}
@@ -228,7 +278,11 @@ function SubjectsPage() {
                       onChange={(e) => setNewTopic((p) => ({ ...p, [s.id]: e.target.value }))}
                       onKeyDown={(e) => e.key === "Enter" && addTopic(s.id)}
                     />
-                    <button onClick={() => addTopic(s.id)} className="btn-outline px-3 py-1.5" aria-label="Add topic">
+                    <button
+                      onClick={() => addTopic(s.id)}
+                      className="btn-outline px-3 py-1.5"
+                      aria-label="Add topic"
+                    >
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
@@ -240,18 +294,33 @@ function SubjectsPage() {
       )}
 
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setFormOpen(false)}>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setFormOpen(false)}
+        >
           <div className="card w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-foreground">{editing ? "Edit subject" : "Add subject"}</h2>
-              <button onClick={() => setFormOpen(false)} className="btn-ghost px-2" aria-label="Close">
+              <h2 className="text-lg font-semibold text-foreground">
+                {editing ? "Edit subject" : "Add subject"}
+              </h2>
+              <button
+                onClick={() => setFormOpen(false)}
+                className="btn-ghost px-2"
+                aria-label="Close"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-4">
               <div>
                 <label className="label">Name</label>
-                <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Mathematics" maxLength={80} />
+                <input
+                  className="input"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="e.g. Mathematics"
+                  maxLength={80}
+                />
               </div>
               <div>
                 <label className="label">Color</label>
@@ -270,18 +339,38 @@ function SubjectsPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="label">Difficulty (1-5)</label>
-                  <input type="range" min={1} max={5} value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: Number(e.target.value) })} className="w-full accent-primary" />
+                  <input
+                    type="range"
+                    min={1}
+                    max={5}
+                    value={form.difficulty}
+                    onChange={(e) => setForm({ ...form, difficulty: Number(e.target.value) })}
+                    className="w-full accent-primary"
+                  />
                   <span className="text-sm text-muted-foreground">{form.difficulty}/5</span>
                 </div>
                 <div>
                   <label className="label">Priority (1-5)</label>
-                  <input type="range" min={1} max={5} value={form.priority} onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })} className="w-full accent-primary" />
+                  <input
+                    type="range"
+                    min={1}
+                    max={5}
+                    value={form.priority}
+                    onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })}
+                    className="w-full accent-primary"
+                  />
                   <span className="text-sm text-muted-foreground">{form.priority}/5</span>
                 </div>
               </div>
               <div>
                 <label className="label">Basics level</label>
-                <select className="input" value={form.basics_level} onChange={(e) => setForm({ ...form, basics_level: e.target.value as Subject["basics_level"] })}>
+                <select
+                  className="input"
+                  value={form.basics_level}
+                  onChange={(e) =>
+                    setForm({ ...form, basics_level: e.target.value as Subject["basics_level"] })
+                  }
+                >
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
                   <option value="strong">Strong</option>
