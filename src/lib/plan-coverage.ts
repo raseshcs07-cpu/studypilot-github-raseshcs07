@@ -329,7 +329,10 @@ export function fillPlanCoverage(input: CoverageInput): PlannedSession[] {
   }
   // Give higher-priority subjects extra review time when the calendar allows it.
   for (const subject of subjects) {
-    const weight = Math.max(2, Math.min(10, Number(subject.difficulty ?? 3) + Number(subject.priority ?? 3)));
+    const weight = Math.max(
+      2,
+      Math.min(10, Number(subject.difficulty ?? 3) + Number(subject.priority ?? 3)),
+    );
     const target = 1 + Math.floor((weight - 2) / 3);
     const upcomingExam = exams.find((exam) => exam.subject_id === subject.id)?.exam_date;
     const available = orderedDates().filter((date) => !upcomingExam || date < upcomingExam);
