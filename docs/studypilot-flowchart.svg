@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1070" viewBox="0 0 1200 1070" role="img" aria-labelledby="title desc">
+<title id="title">StudyPilot application flow</title>
+<desc id="desc">Sign in to navigate study, assistant and classroom features. Server functions and the cloud database support these features. A separate row shows the planner process.</desc>
+<rect x="0" y="0" width="1200" height="1070" rx="0" fill="#f3f6fb" stroke="none"/>
+<rect x="36" y="28" width="1128" height="80" rx="18" fill="#17243a" stroke="none"/>
+<text x="60" y="67" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff">StudyPilot</text>
+<text x="60" y="92" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#b7cbe1">Application flow  /  Project overview</text>
+<rect x="442" y="135" width="316" height="65" rx="15" fill="#ffffff" stroke="#a7b7cb"/>
+<text x="474" y="163" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17243a">Sign in or sign up</text>
+<text x="474" y="186" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#53647a">Email / password or Google</text>
+<polyline points="600,200 600,235" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="600.0,235.0 595.0,225.0 605.0,225.0" fill="#63748c"/>
+<rect x="392" y="235" width="416" height="69" rx="15" fill="#e0ebfb" stroke="#9cb6df"/>
+<text x="425" y="264" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#17243a">App navigation</text>
+<text x="425" y="287" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#435774">Dashboard, pages and settings</text>
+<polyline points="600,304 600,340" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="210,340 990,340" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="210,340 210,373" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="210.0,373.0 205.0,363.0 215.0,363.0" fill="#63748c"/>
+<polyline points="600,340 600,373" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="600.0,373.0 595.0,363.0 605.0,363.0" fill="#63748c"/>
+<polyline points="990,340 990,373" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="990.0,373.0 985.0,363.0 995.0,363.0" fill="#63748c"/>
+<rect x="42" y="373" width="336" height="249" rx="15" fill="#e3f4ef" stroke="#9bcabb"/>
+<text x="64" y="409" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#146b58">Study planning</text>
+<text x="64" y="452" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Subjects and topics</text>
+<text x="64" y="487" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Mid / End exams</text>
+<text x="64" y="522" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  AI Planner and schedule</text>
+<text x="64" y="557" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Progress and study settings</text>
+<polyline points="210,622 210,665" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="432" y="373" width="336" height="249" rx="15" fill="#e5edff" stroke="#a5b9e4"/>
+<text x="454" y="409" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#345ca4">Study assistant</text>
+<text x="454" y="452" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Text and live voice</text>
+<text x="454" y="487" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Saved conversations</text>
+<text x="454" y="522" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Pinned threads</text>
+<text x="454" y="557" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Resume or start a chat</text>
+<polyline points="600,622 600,665" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="822" y="373" width="336" height="249" rx="15" fill="#fff0db" stroke="#dfb877"/>
+<text x="844" y="409" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#875411">Classroom</text>
+<text x="844" y="452" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Attendance and assignments</text>
+<text x="844" y="487" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Notes and resources</text>
+<text x="844" y="522" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Room / equipment bookings</text>
+<text x="844" y="557" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17243a">•  Teacher and student views</text>
+<polyline points="990,622 990,665" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="210,665 990,665" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="380,665 380,718" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="380.0,718.0 375.0,708.0 385.0,708.0" fill="#63748c"/>
+<polyline points="820,665 820,718" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="820.0,718.0 815.0,708.0 825.0,708.0" fill="#63748c"/>
+<rect x="132" y="718" width="496" height="92" rx="15" fill="#ffffff" stroke="#a7b7cb"/>
+<text x="155" y="752" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#17243a">Lovable Cloud database</text>
+<text x="155" y="781" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#53647a">Profiles, study, classroom and chat records</text>
+<rect x="654" y="718" width="414" height="92" rx="15" fill="#ffffff" stroke="#a7b7cb"/>
+<text x="677" y="752" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#17243a">Server functions and AI</text>
+<text x="677" y="781" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#53647a">Planning, coaching and chat responses</text>
+<text x="42" y="862" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#17243a">Planner process</text>
+<text x="42" y="888" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#53647a">When a student requests a plan</text>
+<rect x="42" y="911" width="243" height="99" rx="15" fill="#ffffff" stroke="#a7b7cb"/>
+<text x="57" y="949" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#345ca4">1  Read inputs</text>
+<text x="57" y="980" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#53647a">Subjects, exams, hours</text>
+<polyline points="285,960 333,960" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="333.0,960.0 323.0,965.0 323.0,955.0" fill="#63748c"/>
+<rect x="333" y="911" width="243" height="99" rx="15" fill="#ffffff" stroke="#a7b7cb"/>
+<text x="348" y="949" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#345ca4">2  Draft plan</text>
+<text x="348" y="980" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#53647a">AI suggestions</text>
+<polyline points="576,960 624,960" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="624.0,960.0 614.0,965.0 614.0,955.0" fill="#63748c"/>
+<rect x="624" y="911" width="243" height="99" rx="15" fill="#ffffff" stroke="#a7b7cb"/>
+<text x="639" y="949" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#345ca4">3  Validate</text>
+<text x="639" y="980" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#53647a">14 days, priorities, limits</text>
+<polyline points="867,960 915,960" fill="none" stroke="#63748c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="915.0,960.0 905.0,965.0 905.0,955.0" fill="#63748c"/>
+<rect x="915" y="911" width="243" height="99" rx="15" fill="#ffffff" stroke="#a7b7cb"/>
+<text x="930" y="949" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#345ca4">4  Save</text>
+<text x="930" y="980" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#53647a">Replace upcoming plans</text>
+<text x="42" y="1045" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#53647a">StudyPilot  •  Code and data overview</text>
+</svg>
