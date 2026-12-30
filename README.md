@@ -1,6 +1,8 @@
 # Studypilot Github Raseshcs07
 
-make it
+StudyPilot is a study planner and classroom workspace.
+
+Read the [project guide](docs/PROJECT-GUIDE.md) and view the [flowchart](docs/studypilot-flowchart.png).
 
 This project was built with [Lovable](https://lovable.dev).
 
